@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bảng điều khiển cuộc sống</title>
+<style>
+:root{--bg:#F8F6F1;--card:#FFFFFF;--line:#E6E2D8;--ink:#1A1A1A;--mute:#6B6B6B;--red:#B5473A;--redbg:#FBECEA}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{padding:calc(env(safe-area-inset-top,0px) + 18px) 16px 10px}
+h1{font-size:22px;margin:0 0 6px;font-weight:700}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--mute);font-size:13px}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:12px;color:var(--ink)}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:8px 16px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;background:var(--card);border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:7px 12px;font:inherit;font-size:14px;white-space:nowrap;cursor:pointer}
+.tab.on{color:var(--ink);border-color:var(--ink);font-weight:600}
+.cnt{display:inline-block;min-width:18px;margin-left:4px;padding:0 5px;border-radius:999px;background:var(--ink);color:#fff;font-size:11px;text-align:center}
+main{padding:4px 16px calc(env(safe-area-inset-bottom,0px) + 40px)}
+h2{font-size:15px;margin:20px 0 8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi{cursor:pointer}
+.kpi:last-child{grid-column:span 2}
+.lb{font-size:12px;color:var(--mute)}
+.v{font-size:20px;font-weight:700;margin-top:4px}
+.sub{font-size:11px;color:var(--mute);margin-top:2px}
+.tag{display:inline-block;margin-top:4px;color:var(--red);background:var(--redbg);font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px}
+.task{margin-bottom:10px}
+.task-top{display:flex;justify-content:space-between;gap:8px}
+.task-t{font-weight:600}
+.score{font-size:13px;font-weight:700;white-space:nowrap}
+.bars{margin-top:8px;display:grid;gap:4px}
+.bar{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--mute)}
+.bar span{width:64px;flex:none}
+.seg{flex:1;display:flex;gap:2px}
+.seg b{flex:1;height:5px;border-radius:2px;background:var(--line)}
+.seg b.on{background:var(--ink)}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .main{flex:1;min-width:0}
+.row .t{word-break:break-word}
+.done .t{text-decoration:line-through;color:var(--mute)}
+.row input[type=checkbox]{flex:0 0 18px;width:18px;height:18px;margin:0;padding:0}
+.time{width:48px;flex:none;color:var(--mute);font-variant-numeric:tabular-nums}
+.x{background:none;border:0;color:var(--mute);font-size:16px;padding:4px 6px;cursor:pointer}
+form{display:grid;gap:8px;margin-bottom:12px}
+.fr{display:flex;gap:8px}
+input,select{font:inherit;font-size:15px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-width:0;flex:1}
+.add{font:inherit;font-size:14px;background:var(--ink);color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;flex:none}
+.sel{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sel label{display:grid;gap:3px;font-size:12px;color:var(--mute)}
+.empty{color:var(--mute);font-size:14px;padding:8px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="hi"></h1>
+  <div class="meta"><span id="day"></span><span class="pill" id="wk"></span><span class="pill" id="urg"></span></div>
+</header>
+<nav class="tabs" id="tabs"></nav>
+<main id="main"></main>
+
+<script>
+const USER_NAME = "Minh Trí"; // đổi tên của bạn ở đây
+const KEY = "bdk-cuoc-song-v1";
+const TABS = [
+  ["tongquan","Tổng quan"],["taichinh","Tài chính"],["content","Content"],
+  ["suckhoe","Sức khỏe"],["tailieu","Tài liệu cá nhân"],["taptrung","Tập trung"],["thanhqua","Thành quả"]
+];
+const LISTS = {
+  taichinh:["Tài chính","Ví dụ: Tiền điện tháng 1: 300.000 ₫"],
+  content:["Content","Ví dụ: Quay video về mái solar"],
+  suckhoe:["Sức khỏe","Ví dụ: Đi bộ 30 phút"],
+  tailieu:["Tài liệu cá nhân","Ví dụ: Thẻ sinh viên, hạn 09/2027"],
+  thanhqua:["Thành quả","Ví dụ: Hoàn thành đồ án"]
+};
+
+function seed(){
+  return {
+    tab:"tongquan",
+    kpi:{gio:"6,5 giờ", luot:"12.480", danhoi:"3.200.000 ₫", km:"18,4 km", giay:"2"},
+    tasks:[
+      {id:1,t:"Nộp báo cáo phân tích điện năng tòa nhà",a:5,k:5,p:4,c:3,done:false},
+      {id:2,t:"Sửa code đọc dữ liệu cảm biến nhiệt độ",a:4,k:4,p:5,c:3,done:false},
+      {id:3,t:"Đóng học phí kỳ 2",a:3,k:5,p:2,c:1,done:false},
+      {id:4,t:"Đọc chương 4 về cách nhiệt tường",a:3,k:2,p:4,c:3,done:false},
+      {id:5,t:"Viết nháp bài blog về năng lượng mặt trời",a:2,k:2,p:3,c:4,done:true}
+    ],
+    sched:[
+      {id:1,h:"08:00",t:"Lớp Hệ thống điện tòa nhà"},
+      {id:2,h:"10:30",t:"Họp nhóm đồ án"},
+      {id:3,h:"14:00",t:"Phân tích dữ liệu bằng Python"},
+      {id:4,h:"18:30",t:"Chạy bộ 5 km"}
+    ],
+    lists:{
+      taichinh:[{id:1,t:"Tiền thuê phòng tháng 1: 2.500.000 ₫, hạn 05/01"},{id:2,t:"Hóa đơn điện: 310.000 ₫, hạn 10/01"},{id:3,t:"Quỹ dự phòng: đã để dành 3.200.000 ₫"}],
+      content:[{id:1,t:"Video ngắn: vì sao mái solar tiết kiệm điện (đang quay)"},{id:2,t:"Blog: 5 lỗi cách nhiệt tòa nhà hay gặp (bản nháp)"},{id:3,t:"TikTok: đo điện năng bằng ổ cắm thông minh (đã đăng)"}],
+      suckhoe:[{id:1,t:"Chạy bộ 5 km: thứ 3, thứ 6"},{id:2,t:"Uống đủ 2 lít nước mỗi ngày"},{id:3,t:"Ngủ trước 23:00"}],
+      tailieu:[{id:1,t:"Bảo hiểm y tế: hết hạn 31/12/2026"},{id:2,t:"Giấy khám sức khỏe: hạn 01/2027"},{id:3,t:"Hộ chiếu: hết hạn 03/2029"}],
+      thanhqua:[{id:1,t:"Hoàn thành đồ án mô phỏng pin mặt trời (11/2026)"},{id:2,t:"Hoàn thành khóa Python cơ bản"}]
+    }
+  };
+}
+
+// Tải dữ liệu từ localStorage (bộ nhớ của trình duyệt); nếu chưa có thì dùng dữ liệu mẫu
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+if (!S) S = seed();
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const score = t => t.a + t.k + t.p + (6 - t.c);   // tối đa 20
+const urgent = t => t.k >= 4;
+const openTasks = () => S.tasks.filter(t => !t.done);
+const bars = t => `<div class="bars">${[["Ảnh hưởng",t.a],["Khẩn cấp",t.k],["Phù hợp",t.p],["Công sức",t.c]].map(([l,v]) =>
+  `<div class="bar"><span>${l}</span><div class="seg">${[1,2,3,4,5].map(i => `<b class="${i <= v ? "on" : ""}"></b>`).join("")}</div></div>`).join("")}</div>`;
+
+function isoWeek(d){
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const n = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - n);
+  const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  return Math.ceil(((t - y) / 86400000 + 1) / 7);
+}
+
+function renderHeader(){
+  const now = new Date(), h = now.getHours();
+  document.getElementById("hi").textContent =
+    `${h < 12 ? "Chào buổi sáng" : h < 18 ? "Chào buổi chiều" : "Chào buổi tối"}, ${USER_NAME}.`;
+  document.getElementById("day").textContent =
+    now.toLocaleDateString("vi-VN", {weekday:"long", day:"numeric", month:"numeric", year:"numeric"});
+  document.getElementById("wk").textContent = "Tuần " + isoWeek(now);
+  document.getElementById("urg").textContent = openTasks().filter(urgent).length + " việc làm gấp";
+}
+
+function renderTabs(){
+  const n = openTasks().length;
+  document.getElementById("tabs").innerHTML = TABS.map(([k, name]) =>
+    `<button class="tab${S.tab === k ? " on" : ""}" data-tab="${k}">${name}${k === "taptrung" ? `<span class="cnt">${n}</span>` : ""}</button>`
+  ).join("");
+}
+
+function viewTong(){
+  const k = S.kpi;
+  const cards = [
+    ["gio","Thời gian tiết kiệm tuần này",k.gio,""],
+    ["luot","Lượt xem tuần này (4 kênh)",k.luot,"YouTube · TikTok · Facebook · Blog"],
+    ["danhoi","Để dành tháng này",k.danhoi,"Tháng 12/2026"],
+    ["km","Quãng đường chạy tuần này",k.km,"Mục tiêu 20 km/tuần"],
+    ["giay","Giấy tờ sắp đến hạn",k.giay,"Trong 60 ngày tới"]
+  ];
+  const kpiHtml = cards.map(([key, lb, v, sub]) =>
+    `<div class="card kpi" data-a="kpi" data-k="${key}"><div class="lb">${lb}</div><div class="v">${esc(v)}</div><div class="sub">${sub}</div></div>`).join("");
+
+  const top = [...openTasks()].sort((a, b) => score(b) - score(a)).slice(0, 3);
+  const topHtml = top.length ? top.map(t => `<div class="card task">
+      <div class="task-top">
+        <div><div class="task-t">${esc(t.t)}</div>${urgent(t) ? '<span class="tag">Làm gấp</span>' : ""}</div>
+        <div class="score">${score(t)}/20</div>
+      </div>
+      ${bars(t)}
+    </div>`).join("") : `<div class="empty">Không còn việc nào đang mở.</div>`;
+
+  const sched = [...S.sched].sort((a, b) => a.h.localeCompare(b.h));
+  const schedRows = sched.length ? sched.map(s => `<div class="row">
+      <div class="time">${esc(s.h)}</div>
+      <div class="main"><div class="t">${esc(s.t)}</div></div>
+      <button class="x" data-a="delsched" data-id="${s.id}" aria-label="Xóa">✕</button>
+    </div>`).join("") : `<div class="empty">Chưa có mốc giờ nào.</div>`;
+
+  return `
+    <h2>Số liệu tuần này</h2>
+    <div class="grid">${kpiHtml}</div>
+    <h2>Ba việc làm gấp hôm nay</h2>
+    ${topHtml}
+    <h2>Lịch hôm nay</h2>
+    <form data-f="sched" class="fr">
+      <input type="time" name="h" required style="flex:0 0 118px">
+      <input name="t" placeholder="Thêm mốc giờ..." required>
+      <button class="add">Thêm</button>
+    </form>
+    <div class="card">${schedRows}</div>`;
+}
+
+function viewTap(){
+  const list = [...S.tasks].sort((a, b) => a.done - b.done || score(b) - score(a));
+  const sel = (name, label) => `<label>${label}<select name="${name}">${[1,2,3,4,5].map(i =>
+    `<option value="${i}"${i === 3 ? " selected" : ""}>${i}</option>`).join("")}</select></label>`;
+  const rows = list.map(t => `<div class="row${t.done ? " done" : ""}">
+      <input type="checkbox" data-a="done" data-id="${t.id}"${t.done ? " checked" : ""}>
+      <div class="main">
+        <div class="t">${esc(t.t)}${urgent(t) && !t.done ? ' <span class="tag">Làm gấp</span>' : ""}</div>
+        <div class="sub">Điểm ${score(t)}/20</div>
+      </div>
+      <button class="x" data-a="deltask" data-id="${t.id}" aria-label="Xóa">✕</button>
+    </div>`).join("");
+  return `
+    <h2>Thêm việc mới</h2>
+    <form data-f="task">
+      <input name="t" placeholder="Việc cần làm..." required>
+      <div class="sel">${sel("a","Ảnh hưởng")}${sel("k","Khẩn cấp")}${sel("p","Phù hợp")}${sel("c","Công sức")}</div>
+      <button class="add">Thêm việc</button>
+    </form>
+    <h2>Danh sách (điểm cao lên trước)</h2>
+    <div class="card">${rows || '<div class="empty">Chưa có việc nào.</div>'}</div>`;
+}
+
+function viewList(key){
+  const [title, ph] = LISTS[key];
+  const items = S.lists[key] || [];
+  const rows = items.length ? items.map(x => `<div class="row">
+      <div class="main"><div class="t">${esc(x.t)}</div></div>
+      <button class="x" data-a="dellist" data-l="${key}" data-id="${x.id}" aria-label="Xóa">✕</button>
+    </div>`).join("") : `<div class="empty">Chưa có mục nào.</div>`;
+  return `
+    <h2>${title}</h2>
+    <form data-f="list" data-l="${key}" class="fr">
+      <input name="t" placeholder="${ph}" required>
+      <button class="add">Thêm</button>
+    </form>
+    <div class="card">${rows}</div>`;
+}
+
+const VIEWS = {
+  tongquan: viewTong,
+  taptrung: viewTap,
+  taichinh: () => viewList("taichinh"),
+  content: () => viewList("content"),
+  suckhoe: () => viewList("suckhoe"),
+  tailieu: () => viewList("tailieu"),
+  thanhqua: () => viewList("thanhqua")
+};
+
+function render(){
+  renderHeader();
+  renderTabs();
+  document.getElementById("main").innerHTML = (VIEWS[S.tab] || viewTong)();
+}
+
+// Bấm: đổi tab, đánh dấu xong, xóa, sửa số liệu
+document.addEventListener("click", e => {
+  const tabBtn = e.target.closest("[data-tab]");
+  if (tabBtn) { S.tab = tabBtn.dataset.tab; save(); render(); window.scrollTo(0, 0); return; }
+  const el = e.target.closest("[data-a]");
+  if (!el) return;
+  const id = Number(el.dataset.id), a = el.dataset.a;
+  if (a === "done") { const t = S.tasks.find(x => x.id === id); if (t) t.done = !t.done; }
+  else if (a === "deltask") S.tasks = S.tasks.filter(x => x.id !== id);
+  else if (a === "delsched") S.sched = S.sched.filter(x => x.id !== id);
+  else if (a === "dellist") S.lists[el.dataset.l] = S.lists[el.dataset.l].filter(x => x.id !== id);
+  else if (a === "kpi") {
+    const k = el.dataset.k, v = prompt("Nhập giá trị mới:", S.kpi[k]);
+    if (v && v.trim()) S.kpi[k] = v.trim(); else return;
+  }
+  else return;
+  save(); render();
+});
+
+// Gửi form: thêm việc, mốc giờ, hoặc mục danh sách
+document.addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target, fd = new FormData(f), text = String(fd.get("t") || "").trim();
+  if (!text) return;
+  if (f.dataset.f === "task") {
+    S.tasks.push({id: Date.now(), t: text, a: +fd.get("a"), k: +fd.get("k"), p: +fd.get("p"), c: +fd.get("c"), done: false});
+  } else if (f.dataset.f === "sched") {
+    const h = fd.get("h"); if (!h) return;
+    S.sched.push({id: Date.now(), h, t: text});
+  } else if (f.dataset.f === "list") {
+    S.lists[f.dataset.l].push({id: Date.now(), t: text});
+  } else return;
+  save(); render();
+});
+
+render();
+</script>
+</body>
+</html>
