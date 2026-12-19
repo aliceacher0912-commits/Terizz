@@ -235,20 +235,46 @@ function recalcStats(){
   };
   ST.kpi = {gio: dec(S.hours) + " giờ", luot: fmt(views), danhoi: fmt(sav) + " ₫", km: dec(km) + " km", giay: String(ST.soon)};
 }
-
-/* ---------- Biểu đồ SVG cột ---------- */
-function chart(items){
-  const W = 320, H = 130, T = 18, B = 20, max = Math.max(1, ...items.map(i => i.v));
-  const slot = W / items.length, bw = Math.min(40, slot * 0.56);
-  const g = items.map((it, i) => {
-    const h = (H - T - B) * it.v / max, x = i * slot + (slot - bw) / 2, y = H - B - h, cx = x + bw / 2;
-    return `<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="4" fill="${it.c || "#1A1A1A"}"/>`
-      + `<text x="${cx}" y="${y - 4}" text-anchor="middle" font-size="10" fill="#1A1A1A">${it.s}</text>`
-      + `<text x="${cx}" y="${H - 5}" text-anchor="middle" font-size="10" fill="#6B6B6B">${it.l}</text>`;
+/* ---------- Biểu đồ cột có hiệu ứng ---------- */
+const CHS = {}, CUR = {}, RUN = {};   // cấu hình, giá trị đang hiển thị, hoạt ảnh (không lưu vào S)
+function drawChart(vals, items, fmtv, max){
+  const W = 320, H = 130, T = 18, B = 20, slot = W / items.length, bw = Math.min(40, slot * 0.56);
+  return `<line x1="0" x2="${W}" y1="${H - B}" y2="${H - B}" stroke="#E6E2D8"/>` + items.map((it, i) => {
+    const v = vals[i], h = (H - T - B) * v / max, x = i * slot + (slot - bw) / 2, y = H - B - h, cx = x + bw / 2;
+    return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="${it.c || "#1A1A1A"}"/>`
+      + `<text x="${cx.toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" font-size="10" fill="#1A1A1A">${v > 0 ? fmtv(v) : ""}</text>`
+      + `<text x="${cx.toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="10" fill="#6B6B6B">${it.l}</text>`;
   }).join("");
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img"><line x1="0" x2="${W}" y1="${H - B}" y2="${H - B}" stroke="#E6E2D8"/>${g}</svg>`;
 }
-
+function chart(items, fmtv){
+  const k = items.map(i => i.l).join("|"), to = items.map(i => i.v);
+  CHS[k] = {items, fmtv, to};
+  const from = CUR[k] || to.map(() => 0);   // vẽ từ giá trị cũ để hiệu ứng chạy tiếp từ đó
+  return `<svg class="chart" data-k="${esc(k)}" viewBox="0 0 320 130" role="img">${drawChart(from, items, fmtv, Math.max(1, ...from, ...to))}</svg>`;
+}
+function animate(){
+  Object.keys(RUN).forEach(k => cancelAnimationFrame(RUN[k]));   // dừng hoạt ảnh cũ nếu còn chạy
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll("svg.chart[data-k]").forEach(svg => {
+    const k = svg.dataset.k, C = CHS[k];
+    if (!C) return;
+    const to = C.to, from = (CUR[k] || to.map(() => 0)).slice(), max = Math.max(1, ...from, ...to);
+    CUR[k] = from;
+    if (calm || to.every((v, i) => v === from[i])) {
+      svg.innerHTML = drawChart(to, C.items, C.fmtv, max); CUR[k] = to.slice(); return;
+    }
+    let t0 = null;
+    const step = now => {
+      if (t0 === null) t0 = now;
+      const p = Math.min(1, (now - t0) / 700), e = 1 - Math.pow(1 - p, 3);   // nhanh lúc đầu, chậm dần lúc cuối
+      CUR[k] = to.map((v, i) => from[i] + (v - from[i]) * e);
+      svg.innerHTML = drawChart(CUR[k], C.items, C.fmtv, max);
+      if (p < 1) RUN[k] = requestAnimationFrame(step);
+      else CUR[k] = to.slice();
+    };
+    RUN[k] = requestAnimationFrame(step);
+  });
+}
 /* ---------- Lịch sử (khối thu gọn) ---------- */
 const hval = h => h.from && h.to ? h.from + " → " + h.to : (h.from || h.to);
 const hrow = h => `<div class="hl"><div><span class="ht">${fmtT(h.ts)}</span> · <b>${esc(SEC[h.sec] || h.sec)}</b> · <span class="ha">${esc(h.act)}</span></div><div class="hv">${esc([h.item, hval(h)].filter(Boolean).join(": "))}</div></div>`;
@@ -340,7 +366,7 @@ function viewFin(){
       <div class="pbar"><i style="width:${pct}%"></i></div>
       <div class="stat"><span>Đạt ${ST.pct}% mục tiêu</span><button class="link" data-a="goal">Mục tiêu ${fmt(S.goal)} ₫ ✎</button></div>
     </div>
-    <div class="card">${chart(fin)}</div>
+    <div class="card">${chart(fin, short)}</div>
     <h2>Thêm khoản thu/chi</h2>
     <form data-f="fin"><input name="t" placeholder="VD: Dạy kèm, Tiền điện" required>
       <div class="two"><select name="type"><option value="chi">Chi</option><option value="thu">Thu</option></select>
@@ -351,7 +377,7 @@ function viewFin(){
 
 function viewContent(){
   const v = S.views;
-  return `<div class="card">${chart(CH.map(c => ({l: c[1], v: v[c[0]] || 0, s: short(v[c[0]] || 0)})))}</div>
+  return `<div class="card">${chart(CH.map(c => ({l: c[1], v: v[c[0]] || 0})), short)}</div>
     <div class="card"><div class="stat"><span>Tổng 4 kênh</span><b>${fmt(ST.views)}</b></div>
     <div class="stat"><span>Kênh cao nhất</span><b>${ST.topName}</b></div></div>
     <h2>Nhập lượt xem tuần này</h2>
@@ -367,7 +393,7 @@ function viewHealth(){
       <div class="time">${w.d.slice(8)}/${w.d.slice(5, 7)}</div>
       <div class="main"><div class="t">${esc(w.n || "Buổi tập")}</div><div class="sub">${dec(w.km)} km</div></div>
       <button class="x" data-a="delw" data-id="${w.id}" aria-label="Xóa">✕</button></div>`).join("");
-  return `<div class="card">${chart(days)}</div>
+  return `<div class="card">${chart(days, dec)}</div>
     <div class="card"><div class="stat"><span>Tuần này</span><b>${dec(ST.km)} km · ${ST.ses} buổi</b></div>
     <div class="stat"><span>Tuần trước</span><span>${dec(kmWeek(-1))} km · ${nWeek(-1)} buổi</span></div></div>
     <h2>Thêm buổi tập</h2>
@@ -419,6 +445,7 @@ function render(){
   const rk = S.tab === "tongquan" ? "lich" : S.tab;
   document.getElementById("main").innerHTML = (V[S.tab] || viewTong)() + resetBtn(rk)
     + histBox(S.tab, S.tab, "Lịch sử mục này") + histBox("all", ui.hf, "Lịch sử toàn bộ");
+  animate();
 }
 
 /* ---------- Sự kiện ---------- */
