@@ -6,7 +6,7 @@
 <title>Bảng điều khiển cuộc sống</title>
 <script>window.onerror=(m,s,l)=>{document.body.insertAdjacentHTML("beforeend",'<pre style="padding:16px;color:#B5473A;white-space:pre-wrap;font-size:12px">Lỗi: '+m+' (dòng '+l+')</pre>')}</script>
 <style>
-:root{--bg:#F8F6F1;--card:#FFF;--line:#E6E2D8;--ink:#1A1A1A;--mute:#6B6B6B;--red:#B5473A;--redbg:#FBECEA}
+:root{--bg:#F8F6F1;--card:#FFF;--line:#E6E2D8;--ink:#1A1A1A;--mute:#6B6B6B;--red:#B5473A;--redbg:#FBECEA;--green:#2E7D5B}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 header{padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 8px}
@@ -22,10 +22,9 @@ h2{font-size:14px;margin:16px 0 6px}
 .cnt{display:inline-block;min-width:18px;margin-left:4px;padding:0 5px;background:var(--ink);color:#fff;text-align:center}
 main{padding:2px 16px calc(env(safe-area-inset-bottom,0px) + 40px)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.grid .card{margin:0}
-.kpi{cursor:pointer}
-.kpi:last-child{grid-column:span 2}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+.kpi{margin:0}
+.kpi:last-child{grid-column:span 2}
 .lb{font-size:11px;color:var(--mute);line-height:1.3}
 .v{font-size:17px;font-weight:700;margin-top:2px}
 .sub{font-size:10px;color:var(--mute);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -39,6 +38,21 @@ main{padding:2px 16px calc(env(safe-area-inset-bottom,0px) + 40px)}
 .seg{flex:1;display:flex;gap:2px}
 .seg b{flex:1;height:4px;border-radius:2px;background:var(--line)}
 .seg b.on{background:var(--ink)}
+.stat{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;padding:3px 0}
+.stat b{font-weight:600}
+.up{color:var(--green)}
+.down{color:var(--red)}
+.pbar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 4px}
+.pbar i{display:block;height:100%;background:var(--ink)}
+.link{background:none;border:0;padding:0;font:inherit;font-size:12px;color:var(--mute);text-decoration:underline;cursor:pointer}
+.chart{display:block;width:100%;height:130px}
+.cmp{width:100%;border-collapse:collapse;font-size:13px}
+.cmp th{font-size:11px;color:var(--mute);font-weight:500;text-align:left;padding:0 0 4px;border-bottom:1px solid var(--line)}
+.cmp td{padding:7px 0;border-bottom:1px solid var(--line)}
+.cmp td:nth-child(2){font-weight:600}
+.cmp th+th,.cmp td+td{text-align:right}
+.cmp td small{display:block;font-size:10px;color:var(--mute);font-weight:400}
+.cmp .flat{color:var(--mute)}
 .row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
 .main{flex:1;min-width:0}
@@ -47,16 +61,22 @@ main{padding:2px 16px calc(env(safe-area-inset-bottom,0px) + 40px)}
 .time{width:46px;flex:none;color:var(--mute);font-variant-numeric:tabular-nums}
 input[type=checkbox]{flex:none;width:18px;height:18px;margin:0}
 .x{background:none;border:0;color:var(--mute);font-size:15px;padding:2px 6px;cursor:pointer}
+.days{font-size:11px;color:var(--mute);white-space:nowrap}
+.warn{color:var(--red);font-weight:600}
 form{display:grid;gap:6px;margin-bottom:8px}
 .fr{display:flex;gap:6px}
-input:not([type=checkbox]),select{font:inherit;font-size:14px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-width:0;flex:1}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.two label{display:grid;gap:2px;font-size:11px;color:var(--mute)}
+input:not([type=checkbox]),select,textarea{font:inherit;font-size:14px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-width:0;flex:1}
 .fr input[type=time]{flex:0 0 112px}
 .add{font:inherit;font-size:14px;background:var(--ink);color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;flex:none}
-.sel{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.sel label{display:grid;gap:2px;font-size:11px;color:var(--mute)}
 .empty{color:var(--mute);font-size:13px;padding:6px 0}
-.btn{display:block;width:100%;margin-top:14px;background:var(--card);border:1px dashed var(--line);color:var(--mute);border-radius:8px;padding:8px;font:inherit;font-size:13px;cursor:pointer}
+.ghost,.btn{display:block;width:100%;background:var(--card);border:1px dashed var(--line);color:var(--mute);border-radius:8px;padding:8px;font:inherit;font-size:13px;cursor:pointer}
+.fr .ghost{width:auto;flex:1}
+.btn{margin-top:14px}
 .btn.armed{border:1px solid var(--red);color:var(--red);background:var(--redbg);font-weight:600}
+textarea{width:100%;min-height:90px;font:12px/1.4 ui-monospace,Menlo,monospace;margin-top:8px}
+.msg{font-size:12px;color:var(--mute);margin-top:6px}
 .hist{margin-top:12px}
 .hb{display:flex;justify-content:space-between;gap:8px;width:100%;background:none;border:0;padding:0;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;text-align:left}
 .hb span+span{color:var(--mute);font-weight:400;white-space:nowrap}
@@ -79,162 +99,325 @@ input:not([type=checkbox]),select{font:inherit;font-size:14px;padding:7px 9px;bo
 <script>
 const USER = "Terizz", KEY = "bdk-cuoc-song-v1", MAX = 50;
 const SEC = {tongquan:"Tổng quan", taichinh:"Tài chính", content:"Content", suckhoe:"Sức khỏe", tailieu:"Tài liệu cá nhân", taptrung:"Tập trung", thanhqua:"Thành quả"};
-const KPI_LB = {gio:"Thời gian tiết kiệm tuần này", luot:"Lượt xem tuần này (4 kênh)", danhoi:"Để dành tháng này", km:"Quãng đường chạy tuần này", giay:"Giấy tờ sắp đến hạn"};
-const KPI_SUB = {luot:"YouTube · TikTok · FB · Blog", danhoi:"Tháng 12/2026", km:"Mục tiêu 20 km/tuần", giay:"Trong 60 ngày tới"};
-const KPI_OF = {taichinh:["danhoi"], content:["luot"], suckhoe:["km"], tailieu:["giay"]};
+const RLB = {lich:"Lịch hôm nay", taichinh:"Tài chính", content:"Content", suckhoe:"Sức khỏe", tailieu:"Tài liệu cá nhân", taptrung:"Tập trung", thanhqua:"Thành quả"};
+const CH = [["yt","YouTube"], ["tt","TikTok"], ["fb","Facebook"], ["bl","Blog"]];
+const KPI_LB = {gio:"Thời gian tiết kiệm", luot:"Lượt xem tuần này", danhoi:"Để dành tháng này", km:"Quãng đường chạy tuần này", giay:"Giấy tờ sắp hết hạn"};
+const KPI_SUB = {gio:"Chạm để sửa", luot:"Tổng 4 kênh", danhoi:"Thu − chi", km:"Tự tính từ buổi tập", giay:"Trong 30 ngày tới"};
 const LISTS = {
-  taichinh:["Tài chính","Ví dụ: Tiền điện tháng 1: 300.000 ₫"],
-  content:["Content","Ví dụ: Quay video về mái solar"],
-  suckhoe:["Sức khỏe","Ví dụ: Đi bộ 30 phút"],
-  tailieu:["Tài liệu cá nhân","Ví dụ: Thẻ sinh viên, hạn 09/2027"],
-  thanhqua:["Thành quả","Ví dụ: Hoàn thành đồ án"]
+  content: ["Ý tưởng content", "Ví dụ: Quay video về mái solar"],
+  suckhoe: ["Thói quen", "Ví dụ: Ngủ trước 23:00"],
+  thanhqua: ["Thành quả", "Ví dụ: Hoàn thành đồ án"]
 };
 
+/* ---------- Tiện ích ---------- */
 const clone = x => JSON.parse(JSON.stringify(x));
 const L = arr => arr.map((t, i) => ({id: i + 1, t}));
-const seed = () => ({
-  tab: "tongquan", history: [],
-  kpi: {gio:"6,5 giờ", luot:"12.480", danhoi:"3.200.000 ₫", km:"18,4 km", giay:"2"},
-  tasks: [
-    {id:1, t:"Nộp báo cáo phân tích điện năng tòa nhà", a:5, k:5, p:4, c:3, done:false},
-    {id:2, t:"Sửa code đọc dữ liệu cảm biến nhiệt độ", a:4, k:4, p:5, c:3, done:false},
-    {id:3, t:"Đóng học phí kỳ 2", a:3, k:5, p:2, c:1, done:false},
-    {id:4, t:"Đọc chương 4 về cách nhiệt tường", a:3, k:2, p:4, c:3, done:false},
-    {id:5, t:"Viết nháp bài blog về năng lượng mặt trời", a:2, k:2, p:3, c:4, done:true}
-  ],
-  sched: [
-    {id:1, h:"08:00", t:"Lớp Hệ thống điện tòa nhà"},
-    {id:2, h:"10:30", t:"Họp nhóm đồ án"},
-    {id:3, h:"14:00", t:"Phân tích dữ liệu bằng Python"},
-    {id:4, h:"18:30", t:"Chạy bộ 5 km"}
-  ],
-  lists: {
-    taichinh: L(["Tiền thuê phòng tháng 1: 2.500.000 ₫, hạn 05/01", "Hóa đơn điện: 310.000 ₫, hạn 10/01", "Quỹ dự phòng: đã để dành 3.200.000 ₫"]),
-    content: L(["Video ngắn: vì sao mái solar tiết kiệm điện (đang quay)", "Blog: 5 lỗi cách nhiệt tòa nhà hay gặp (bản nháp)", "TikTok: đo điện năng bằng ổ cắm thông minh (đã đăng)"]),
-    suckhoe: L(["Chạy bộ 5 km: thứ 3, thứ 6", "Uống đủ 2 lít nước mỗi ngày", "Ngủ trước 23:00"]),
-    tailieu: L(["Bảo hiểm y tế: hết hạn 31/12/2026", "Giấy khám sức khỏe: hạn 01/2027", "Hộ chiếu: hết hạn 03/2029"]),
-    thanhqua: L(["Hoàn thành đồ án mô phỏng pin mặt trời (11/2026)", "Hoàn thành khóa Python cơ bản"])
-  }
-});
-
-const DEF = seed();
-let S = null;
-try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-if (!S) S = seed();
-S.history = Array.isArray(S.history) ? S.history : [];
-for (const k in DEF.lists) S.lists[k] = S.lists[k] || [];
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-
-const ui = {armed: null, timer: null, hopen: {}, hf: "all"};
-const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
-const score = t => t.a + t.k + t.p + (6 - t.c);     // tối đa 20
-const urgent = t => t.k >= 4;
-const openTasks = () => S.tasks.filter(t => !t.done);
 const p2 = n => ("0" + n).slice(-2);
-const fmtT = ts => { const d = new Date(ts); return `${p2(d.getDate())}/${p2(d.getMonth() + 1)} ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
-const lbl = k => k === "lich" ? "Lịch hôm nay" : SEC[k];
-const bars = t => `<div class="bars">${[["Ảnh hưởng",t.a],["Khẩn cấp",t.k],["Phù hợp",t.p],["Công sức",t.c]].map(([l, v]) =>
-  `<div class="bar"><span>${l}</span><div class="seg">${[1,2,3,4,5].map(i => `<b class="${i <= v ? "on" : ""}"></b>`).join("")}</div></div>`).join("")}</div>`;
+const ymd = d => d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate());
+const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const parseD = s => { const a = s.split("-").map(Number); return new Date(a[0], a[1] - 1, a[2]); };
+const monday = (d, off) => addD(d, 7 * (off || 0) - ((d.getDay() + 6) % 7));
+const inWeek = (s, off) => { const a = monday(new Date(), off); return s >= ymd(a) && s < ymd(addD(a, 7)); };
+const daysLeft = s => Math.round((parseD(s) - addD(new Date(), 0)) / 864e5);
+const wkKey = d => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7)); return t.getUTCFullYear() + "-W" + p2(Math.ceil(((t - new Date(Date.UTC(t.getUTCFullYear(), 0, 1))) / 864e5 + 1) / 7)); };
+const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+const dec = n => String(Math.round(Number(n) * 10) / 10).replace(".", ",");
+const short = n => n >= 1e6 ? dec(n / 1e6) + "tr" : n >= 1e3 ? dec(n / 1e3) + "k" : String(Math.round(n));
+const toInt = s => Number(String(s).replace(/\D/g, "")) || 0;
+const toNum = s => parseFloat(String(s).replace(",", ".")) || 0;
+const sum = (arr, f) => arr.reduce((s, x) => s + (Number(x[f]) || 0), 0);
+const fmtT = ts => { const d = new Date(ts); return p2(d.getDate()) + "/" + p2(d.getMonth() + 1) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes()); };
+const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const score = t => t.a + t.k + t.p + (6 - t.c);   // tối đa 20
+const urgent = t => t.k >= 4;
+const bars = t => `<div class="bars">${[["Ảnh hưởng", t.a], ["Khẩn cấp", t.k], ["Phù hợp", t.p], ["Công sức", t.c]].map(([l, v]) =>
+  `<div class="bar"><span>${l}</span><div class="seg">${[1, 2, 3, 4, 5].map(i => `<b class="${i <= v ? "on" : ""}"></b>`).join("")}</div></div>`).join("")}</div>`;
 
-function isoWeek(d){
-  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-  t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
-  return Math.ceil(((t - new Date(Date.UTC(t.getUTCFullYear(), 0, 1))) / 864e5 + 1) / 7);
+/* ---------- Dữ liệu mẫu ---------- */
+function seed(){
+  const now = new Date(), ym = ymd(now).slice(0, 7), mon = monday(now, 0), wd = off => ymd(addD(mon, off));
+  return {
+    tab: "tongquan", history: [], wk: wkKey(now), hours: 6.5, goal: 3000000,
+    prev: {views: 10200, hours: 5},
+    views: {yt: 6200, tt: 3800, fb: 1500, bl: 980},
+    fin: [
+      {id:1, t:"Dạy kèm Toán", type:"thu", amt:4000000, d: ym + "-03"},
+      {id:2, t:"Học bổng", type:"thu", amt:1500000, d: ym + "-05"},
+      {id:3, t:"Gia đình hỗ trợ", type:"thu", amt:2000000, d: ym + "-01"},
+      {id:4, t:"Tiền thuê phòng", type:"chi", amt:2500000, d: ym + "-05"},
+      {id:5, t:"Hóa đơn điện", type:"chi", amt:310000, d: ym + "-10"},
+      {id:6, t:"Ăn uống", type:"chi", amt:1200000, d: ym + "-01"},
+      {id:7, t:"Đi lại", type:"chi", amt:300000, d: ym + "-02"},
+      {id:8, t:"Học phí, tài liệu", type:"chi", amt:490000, d: ym + "-04"}
+    ],
+    workouts: [
+      {id:1, d: wd(-6), km: 5, n: "Chạy bộ công viên"},
+      {id:2, d: wd(-4), km: 5, n: "Chạy bộ công viên"},
+      {id:3, d: wd(-2), km: 4.5, n: "Chạy bộ ven sông"},
+      {id:4, d: wd(0), km: 5, n: "Chạy bộ công viên"},
+      {id:5, d: wd(2), km: 5.2, n: "Chạy bộ công viên"},
+      {id:6, d: wd(3), km: 5, n: "Chạy bộ công viên"},
+      {id:7, d: wd(5), km: 3.2, n: "Chạy bộ nhẹ"}
+    ],
+    docs: [
+      {id:1, t:"Bảo hiểm y tế", exp:"2026-12-31"},
+      {id:2, t:"Hợp đồng thuê phòng", exp:"2027-01-10"},
+      {id:3, t:"Giấy khám sức khỏe", exp:"2027-01-31"},
+      {id:4, t:"Hộ chiếu", exp:"2029-03-15"}
+    ],
+    sched: [
+      {id:1, h:"08:00", t:"Lớp Hệ thống điện tòa nhà"},
+      {id:2, h:"10:30", t:"Họp nhóm đồ án"},
+      {id:3, h:"14:00", t:"Phân tích dữ liệu bằng Python"},
+      {id:4, h:"18:30", t:"Chạy bộ 5 km"}
+    ],
+    tasks: [
+      {id:1, t:"Nộp báo cáo phân tích điện năng tòa nhà", a:5, k:5, p:4, c:3, done:false},
+      {id:2, t:"Sửa code đọc dữ liệu cảm biến nhiệt độ", a:4, k:4, p:5, c:3, done:false},
+      {id:3, t:"Đóng học phí kỳ 2", a:3, k:5, p:2, c:1, done:false},
+      {id:4, t:"Đọc chương 4 về cách nhiệt tường", a:3, k:2, p:4, c:3, done:false},
+      {id:5, t:"Viết nháp bài blog về năng lượng mặt trời", a:2, k:2, p:3, c:4, done:true}
+    ],
+    lists: {
+      content: L(["Video ngắn: vì sao mái solar tiết kiệm điện (đang quay)", "Blog: 5 lỗi cách nhiệt tòa nhà hay gặp (bản nháp)"]),
+      suckhoe: L(["Uống đủ 2 lít nước mỗi ngày", "Ngủ trước 23:00"]),
+      thanhqua: L(["Hoàn thành đồ án mô phỏng pin mặt trời (11/2026)", "Hoàn thành khóa Python cơ bản"])
+    }
+  };
 }
 
-/* ---------- Lịch sử thay đổi ---------- */
+/* ---------- Trạng thái ---------- */
+const DEF = seed();
+let S = null, ST = {};
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+S = Object.assign(seed(), S || {});
+const ui = {armed: null, timer: null, hopen: {}, hf: "all", json: "", msg: ""};
+function fix(){ if (!Array.isArray(S.history)) S.history = []; for (const k in DEF.lists) S.lists[k] = S.lists[k] || []; }
+fix();
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+/* ---------- Lịch sử, tuần, tính toán ---------- */
 function addLog(sec, act, item, from, to){
   S.history.unshift({ts: Date.now(), sec, act, item: item || "", from: from || "", to: to || ""});
   S.history = S.history.slice(0, MAX);
 }
-const hrow = h => {
-  const val = h.from || h.to ? `${h.from || "—"} → ${h.to || "—"}` : "";
-  return `<div class="hl"><div><span class="ht">${fmtT(h.ts)}</span> · <b>${SEC[h.sec] || h.sec}</b> · <span class="ha">${h.act}</span></div><div class="hv">${esc([h.item, val].filter(Boolean).join(": "))}</div></div>`;
-};
+function checkWeek(){
+  const k = wkKey(new Date());
+  if (S.wk === k) return;
+  const v = sumViews();
+  addLog("tongquan", "Chốt tuần", "Tuần " + S.wk.slice(-2), fmt(v) + " lượt xem · " + dec(S.hours) + " giờ", "tuần mới");
+  S.prev = {views: v, hours: S.hours};
+  S.views = {yt: 0, tt: 0, fb: 0, bl: 0};
+  S.hours = 0;
+  S.wk = k;
+  save();
+}
+function sumViews(){ return CH.reduce((s, c) => s + (S.views[c[0]] || 0), 0); }
+const kmWeek = off => sum(S.workouts.filter(w => inWeek(w.d, off)), "km");
+const nWeek = off => S.workouts.filter(w => inWeek(w.d, off)).length;
+
+// Tự tính toàn bộ thống kê từ dữ liệu chi tiết; cập nhật 5 thẻ KPI
+function recalcStats(){
+  const now = new Date(), ym = ymd(now).slice(0, 7);
+  const mf = S.fin.filter(x => x.d.slice(0, 7) === ym);
+  const thu = sum(mf.filter(x => x.type === "thu"), "amt"), chi = sum(mf.filter(x => x.type !== "thu"), "amt");
+  const sav = thu - chi, pct = S.goal > 0 ? Math.round(sav / S.goal * 100) : 0;
+  const views = sumViews(), topCh = CH.slice().sort((a, b) => (S.views[b[0]] || 0) - (S.views[a[0]] || 0))[0];
+  const km = kmWeek(0), ses = nWeek(0);
+  const left = S.docs.map(x => Object.assign({}, x, {days: daysLeft(x.exp)}));
+  const open = S.tasks.filter(t => !t.done);
+  ST = {
+    mf, thu, chi, sav, pct, views, km, ses, left, open,
+    topName: views ? topCh[1] : "—",
+    soon: left.filter(x => x.days >= 0 && x.days <= 30).length,
+    top3: open.slice().sort((a, b) => score(b) - score(a)).slice(0, 3),
+    urgentN: open.filter(urgent).length
+  };
+  ST.kpi = {gio: dec(S.hours) + " giờ", luot: fmt(views), danhoi: fmt(sav) + " ₫", km: dec(km) + " km", giay: String(ST.soon)};
+}
+
+/* ---------- Biểu đồ SVG cột ---------- */
+function chart(items){
+  const W = 320, H = 130, T = 18, B = 20, max = Math.max(1, ...items.map(i => i.v));
+  const slot = W / items.length, bw = Math.min(40, slot * 0.56);
+  const g = items.map((it, i) => {
+    const h = (H - T - B) * it.v / max, x = i * slot + (slot - bw) / 2, y = H - B - h, cx = x + bw / 2;
+    return `<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="4" fill="${it.c || "#1A1A1A"}"/>`
+      + `<text x="${cx}" y="${y - 4}" text-anchor="middle" font-size="10" fill="#1A1A1A">${it.s}</text>`
+      + `<text x="${cx}" y="${H - 5}" text-anchor="middle" font-size="10" fill="#6B6B6B">${it.l}</text>`;
+  }).join("");
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img"><line x1="0" x2="${W}" y1="${H - B}" y2="${H - B}" stroke="#E6E2D8"/>${g}</svg>`;
+}
+
+/* ---------- Lịch sử (khối thu gọn) ---------- */
+const hval = h => h.from && h.to ? h.from + " → " + h.to : (h.from || h.to);
+const hrow = h => `<div class="hl"><div><span class="ht">${fmtT(h.ts)}</span> · <b>${esc(SEC[h.sec] || h.sec)}</b> · <span class="ha">${esc(h.act)}</span></div><div class="hv">${esc([h.item, hval(h)].filter(Boolean).join(": "))}</div></div>`;
 function histBox(id, f, title){
   const sec = f === "current" ? S.tab : f;
   const list = sec === "all" ? S.history : S.history.filter(h => h.sec === sec);
+  const opts = [["all", "Tất cả"], ["current", "Tab đang chọn"]].concat(Object.keys(SEC).map(k => [k, SEC[k]]));
   const open = !!ui.hopen[id];
-  const opts = [["all","Tất cả"], ["current","Tab đang chọn"]].concat(Object.keys(SEC).map(k => [k, SEC[k]]));
   const sel = id === "all" ? `<select class="hsel" data-a="hf">${opts.map(([v, l]) => `<option value="${v}"${v === ui.hf ? " selected" : ""}>${l}</option>`).join("")}</select>` : "";
-  const rows = list.length ? list.map(hrow).join("") : `<div class="empty">Chưa có thay đổi nào.</div>`;
+  const rows = list.length ? list.map(hrow).join("") : '<div class="empty">Chưa có thay đổi nào.</div>';
   return `<div class="card hist"><button class="hb" data-a="ht" data-k="${id}"><span>${title} (${list.length})</span><span>${open ? "Thu gọn ▴" : "Mở ▾"}</span></button>${open ? sel + `<div class="hbox">${rows}</div>` : ""}</div>`;
 }
 
 /* ---------- Reset từng mục ---------- */
+const RST = {
+  lich: () => { S.sched = clone(DEF.sched); },
+  taichinh: () => { S.fin = clone(DEF.fin); S.goal = DEF.goal; },
+  content: () => { S.views = clone(DEF.views); S.lists.content = clone(DEF.lists.content); },
+  suckhoe: () => { S.workouts = clone(DEF.workouts); S.lists.suckhoe = clone(DEF.lists.suckhoe); },
+  tailieu: () => { S.docs = clone(DEF.docs); },
+  taptrung: () => { S.tasks = clone(DEF.tasks); },
+  thanhqua: () => { S.lists.thanhqua = clone(DEF.lists.thanhqua); }
+};
+function doReset(k){
+  addLog(k === "lich" ? "tongquan" : k, "Reset mục", RLB[k], "dữ liệu hiện tại", "mẫu gốc");
+  RST[k]();
+}
 function resetBtn(k){
   const on = ui.armed === k;
-  return `<button class="btn${on ? " armed" : ""}" data-a="rst" data-k="${k}">${on ? `Bấm lần nữa để đặt lại ${lbl(k)} về dữ liệu mẫu` : `Reset mục này: ${lbl(k)}`}</button>`;
-}
-function doReset(k){
-  const sec = k === "lich" ? "tongquan" : k;
-  const cur = k === "lich" ? S.sched : k === "taptrung" ? S.tasks : S.lists[k];
-  const fresh = clone(k === "lich" ? DEF.sched : k === "taptrung" ? DEF.tasks : DEF.lists[k]);
-  addLog(sec, "Reset mục", lbl(k), `${cur.length} mục`, "mẫu gốc");
-  if (k === "lich") S.sched = fresh;
-  else if (k === "taptrung") S.tasks = fresh;
-  else S.lists[k] = fresh;
-  (KPI_OF[k] || []).forEach(x => {
-    if (S.kpi[x] !== DEF.kpi[x]) { addLog("tongquan", "Reset số liệu", KPI_LB[x], S.kpi[x], DEF.kpi[x]); S.kpi[x] = DEF.kpi[x]; }
-  });
+  return `<button class="btn${on ? " armed" : ""}" data-a="rst" data-k="${k}">${on ? "Bấm lần nữa để đặt lại " + RLB[k] + " về dữ liệu mẫu" : "Reset mục này: " + RLB[k]}</button>`;
 }
 
 /* ---------- Các màn hình ---------- */
+function viewList(k){
+  const [title, ph] = LISTS[k];
+  const rows = S.lists[k].map(x => `<div class="row"><div class="main"><div class="t">${esc(x.t)}</div></div>
+    <button class="x" data-a="dellist" data-k="${k}" data-id="${x.id}" aria-label="Xóa">✕</button></div>`).join("") || '<div class="empty">Chưa có mục nào.</div>';
+  return `<h2>${title}</h2><form data-f="list" data-l="${k}" class="fr"><input name="t" placeholder="${ph}" required><button class="add">Thêm</button></form><div class="card">${rows}</div>`;
+}
+
 function viewTong(){
-  const k = S.kpi;
-  const kpis = Object.keys(KPI_LB).map(x =>
-    `<div class="card kpi" data-a="kpi" data-k="${x}"><div class="lb">${KPI_LB[x]}</div><div class="v">${esc(k[x])}</div><div class="sub">${KPI_SUB[x] || ""}</div></div>`).join("");
-  const top = [...openTasks()].sort((a, b) => score(b) - score(a)).slice(0, 3);
-  const topHtml = top.length ? top.map(t => `<div class="card">
-      <div class="top"><div><div class="tt">${esc(t.t)}</div>${urgent(t) ? '<span class="tag">Làm gấp</span>' : ""}</div><div class="score">${score(t)}/20</div></div>
-      ${bars(t)}</div>`).join("") : `<div class="empty">Không còn việc nào đang mở.</div>`;
-  const sched = [...S.sched].sort((a, b) => a.h.localeCompare(b.h));
-  const rows = sched.length ? sched.map(s => `<div class="row">
-      <div class="time">${esc(s.h)}</div><div class="main t">${esc(s.t)}</div>
-      <button class="x" data-a="delsched" data-id="${s.id}" aria-label="Xóa">✕</button></div>`).join("") : `<div class="empty">Chưa có mốc giờ nào.</div>`;
+  const mon = monday(new Date(), 0), sun = addD(mon, 6), pp = d => p2(d.getDate()) + "/" + p2(d.getMonth() + 1);
+  const kpis = Object.keys(KPI_LB).map(x => `<div class="card kpi"${x === "gio" ? ' data-a="hours"' : ""}><div class="lb">${KPI_LB[x]}</div><div class="v">${esc(ST.kpi[x])}</div><div class="sub">${KPI_SUB[x]}</div></div>`).join("");
+  const cmp = (label, now, prev, f) => {
+    const d = now - prev, cls = d > 0 ? "up" : d < 0 ? "down" : "flat", ar = d > 0 ? "▲" : d < 0 ? "▼" : "–";
+    const pct = prev ? Math.round(d / prev * 100) : null;
+    return `<tr><td>${label}</td><td>${f(now)}</td><td class="${cls}">${ar} ${d ? (d > 0 ? "+" : "−") + f(Math.abs(d)) : "0"}<small>${(pct === null ? "" : (pct > 0 ? "+" : "") + pct + "% · ") + "trước " + f(prev)}</small></td></tr>`;
+  };
+  const rows = cmp("Lượt xem (4 kênh)", ST.views, S.prev.views, fmt) + cmp("Giờ tiết kiệm", S.hours, S.prev.hours, dec)
+    + cmp("Km chạy", ST.km, kmWeek(-1), dec) + cmp("Buổi tập", ST.ses, nWeek(-1), String);
+  const top = ST.top3.length ? ST.top3.map(t => `<div class="card"><div class="top"><div><div class="tt">${esc(t.t)}</div>${urgent(t) ? '<span class="tag">Làm gấp</span>' : ""}</div><div class="score">${score(t)}/20</div></div>${bars(t)}</div>`).join("")
+    : '<div class="empty">Không còn việc nào đang mở.</div>';
+  const sched = [...S.sched].sort((a, b) => a.h.localeCompare(b.h)).map(s => `<div class="row"><div class="time">${esc(s.h)}</div><div class="main t">${esc(s.t)}</div><button class="x" data-a="delsched" data-id="${s.id}" aria-label="Xóa">✕</button></div>`).join("")
+    || '<div class="empty">Chưa có mốc giờ nào.</div>';
   return `<h2>Số liệu tuần này</h2><div class="grid">${kpis}</div>
-    <h2>Ba việc làm gấp hôm nay</h2>${topHtml}
+    <h2>So với tuần trước (${pp(mon)} - ${pp(sun)})</h2>
+    <div class="card"><table class="cmp"><tr><th>Chỉ số</th><th>Tuần này</th><th>So tuần trước</th></tr>${rows}</table>
+    <button class="ghost" data-a="prev">Sửa số liệu tuần trước</button></div>
+    <h2>Ba việc làm gấp hôm nay</h2>${top}
     <h2>Lịch hôm nay</h2>
     <form data-f="sched" class="fr"><input type="time" name="h" required><input name="t" placeholder="Thêm mốc giờ..." required><button class="add">Thêm</button></form>
+    <div class="card">${sched}</div>
+    ${viewJson()}`;
+}
+
+function viewJson(){
+  return `<h2>Sao lưu / nhập JSON</h2><div class="card">
+    <div class="fr"><button class="ghost" data-a="jexp">Xuất dữ liệu</button><button class="add" data-a="jimp">Nhập JSON</button></div>
+    <textarea data-a="json" placeholder="Bấm Xuất để lấy dữ liệu (copy để lưu). Dán JSON vào đây rồi bấm Nhập để khôi phục.">${esc(ui.json)}</textarea>
+    <div class="msg">${esc(ui.msg)}</div></div>`;
+}
+
+function viewFin(){
+  const pct = Math.min(100, Math.max(0, ST.pct));
+  const list = ST.mf.slice().sort((a, b) => b.d.localeCompare(a.d)).map(x => {
+    const up = x.type === "thu";
+    return `<div class="row"><div class="main"><div class="t">${esc(x.t)}</div><div class="sub">${x.d.slice(8)}/${x.d.slice(5, 7)} · <span class="${up ? "up" : "down"}">${up ? "+" : "−"}${fmt(x.amt)} ₫</span></div></div>
+      <button class="x" data-a="delfin" data-id="${x.id}" aria-label="Xóa">✕</button></div>`;
+  }).join("") || '<div class="empty">Chưa có khoản nào trong tháng này.</div>';
+  const fin = [
+    {l: "Thu", v: ST.thu, s: short(ST.thu), c: "#1A1A1A"},
+    {l: "Chi", v: ST.chi, s: short(ST.chi), c: "#B5473A"},
+    {l: "Tiết kiệm", v: Math.max(0, ST.sav), s: short(ST.sav), c: "#2E7D5B"}
+  ];
+  return `<div class="card">
+      <div class="stat"><span>Tổng thu</span><b class="up">+${fmt(ST.thu)} ₫</b></div>
+      <div class="stat"><span>Tổng chi</span><b class="down">−${fmt(ST.chi)} ₫</b></div>
+      <div class="stat"><span>Tiết kiệm tháng này</span><b>${fmt(ST.sav)} ₫</b></div>
+      <div class="pbar"><i style="width:${pct}%"></i></div>
+      <div class="stat"><span>Đạt ${ST.pct}% mục tiêu</span><button class="link" data-a="goal">Mục tiêu ${fmt(S.goal)} ₫ ✎</button></div>
+    </div>
+    <div class="card">${chart(fin)}</div>
+    <h2>Thêm khoản thu/chi</h2>
+    <form data-f="fin"><input name="t" placeholder="VD: Dạy kèm, Tiền điện" required>
+      <div class="two"><select name="type"><option value="chi">Chi</option><option value="thu">Thu</option></select>
+      <input name="amt" inputmode="numeric" placeholder="Số tiền (VD 300000)" required></div>
+      <button class="add">Thêm khoản</button></form>
+    <h2>Khoản trong tháng</h2><div class="card">${list}</div>`;
+}
+
+function viewContent(){
+  const v = S.views;
+  return `<div class="card">${chart(CH.map(c => ({l: c[1], v: v[c[0]] || 0, s: short(v[c[0]] || 0)})))}</div>
+    <div class="card"><div class="stat"><span>Tổng 4 kênh</span><b>${fmt(ST.views)}</b></div>
+    <div class="stat"><span>Kênh cao nhất</span><b>${ST.topName}</b></div></div>
+    <h2>Nhập lượt xem tuần này</h2>
+    <form data-f="views"><div class="two">${CH.map(c => `<label>${c[1]}<input type="number" inputmode="numeric" min="0" name="${c[0]}" value="${v[c[0]] || 0}"></label>`).join("")}</div>
+    <button class="add">Lưu lượt xem</button></form>
+    ${viewList("content")}`;
+}
+
+function viewHealth(){
+  const mon = monday(new Date(), 0), L7 = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+  const days = L7.map((l, i) => { const ds = ymd(addD(mon, i)), km = sum(S.workouts.filter(w => w.d === ds), "km"); return {l, v: km, s: km ? dec(km) : ""}; });
+  const list = S.workouts.slice().sort((a, b) => b.d.localeCompare(a.d)).slice(0, 8).map(w => `<div class="row">
+      <div class="time">${w.d.slice(8)}/${w.d.slice(5, 7)}</div>
+      <div class="main"><div class="t">${esc(w.n || "Buổi tập")}</div><div class="sub">${dec(w.km)} km</div></div>
+      <button class="x" data-a="delw" data-id="${w.id}" aria-label="Xóa">✕</button></div>`).join("");
+  return `<div class="card">${chart(days)}</div>
+    <div class="card"><div class="stat"><span>Tuần này</span><b>${dec(ST.km)} km · ${ST.ses} buổi</b></div>
+    <div class="stat"><span>Tuần trước</span><span>${dec(kmWeek(-1))} km · ${nWeek(-1)} buổi</span></div></div>
+    <h2>Thêm buổi tập</h2>
+    <form data-f="work"><div class="two"><input type="date" name="dt" value="${ymd(new Date())}" required><input name="km" inputmode="decimal" placeholder="Km (VD 5,2)" required></div>
+    <input name="n" placeholder="Ghi chú (VD Chạy bộ công viên)"><button class="add">Thêm buổi tập</button></form>
+    <div class="card">${list || '<div class="empty">Chưa có buổi tập nào.</div>'}</div>
+    ${viewList("suckhoe")}`;
+}
+
+function viewDocs(){
+  const rows = ST.left.slice().sort((a, b) => a.days - b.days).map(x => {
+    const soon = x.days >= 0 && x.days <= 30, dd = x.exp.split("-");
+    return `<div class="row"><div class="main"><div class="t">${esc(x.t)}</div><div class="sub">Hết hạn ${dd[2]}/${dd[1]}/${dd[0]}</div></div>
+      <span class="days${soon ? " warn" : ""}">${x.days < 0 ? "Đã hết hạn" : "Còn " + x.days + " ngày"}</span>
+      <button class="x" data-a="deldoc" data-id="${x.id}" aria-label="Xóa">✕</button></div>`;
+  }).join("") || '<div class="empty">Chưa có giấy tờ nào.</div>';
+  return `<h2>Sắp hết hạn trong 30 ngày: ${ST.soon}</h2>
+    <form data-f="doc"><input name="t" placeholder="Tên giấy tờ (VD: Thẻ sinh viên)" required>
+      <div class="fr"><input type="date" name="exp" required><button class="add">Thêm</button></div></form>
     <div class="card">${rows}</div>`;
 }
 
 function viewTap(){
-  const sel = (n, l) => `<label>${l}<select name="${n}">${[1,2,3,4,5].map(i => `<option value="${i}"${i === 3 ? " selected" : ""}>${i}</option>`).join("")}</select></label>`;
-  const list = [...S.tasks].sort((a, b) => a.done - b.done || score(b) - score(a));
-  const rows = list.map(t => `<div class="row${t.done ? " done" : ""}">
+  const sel = (n, l) => `<label>${l}<select name="${n}">${[1, 2, 3, 4, 5].map(i => `<option value="${i}"${i === 3 ? " selected" : ""}>${i}</option>`).join("")}</select></label>`;
+  const rows = [...S.tasks].sort((a, b) => a.done - b.done || score(b) - score(a)).map(t => `<div class="row${t.done ? " done" : ""}">
       <input type="checkbox" data-a="done" data-id="${t.id}"${t.done ? " checked" : ""}>
       <div class="main"><div class="t">${esc(t.t)}${urgent(t) && !t.done ? ' <span class="tag">Làm gấp</span>' : ""}</div><div class="sub">Điểm ${score(t)}/20</div></div>
       <button class="x" data-a="deltask" data-id="${t.id}" aria-label="Xóa">✕</button></div>`).join("");
   return `<h2>Thêm việc mới</h2>
     <form data-f="task"><input name="t" placeholder="Việc cần làm..." required>
-      <div class="sel">${sel("a","Ảnh hưởng")}${sel("k","Khẩn cấp")}${sel("p","Phù hợp")}${sel("c","Công sức")}</div>
+      <div class="two">${sel("a", "Ảnh hưởng")}${sel("k", "Khẩn cấp")}${sel("p", "Phù hợp")}${sel("c", "Công sức")}</div>
       <button class="add">Thêm việc</button></form>
     <h2>Danh sách (điểm cao lên trước)</h2>
     <div class="card">${rows || '<div class="empty">Chưa có việc nào.</div>'}</div>`;
 }
 
-function viewList(k){
-  const [title, ph] = LISTS[k];
-  const rows = S.lists[k].length ? S.lists[k].map(x => `<div class="row">
-      <div class="main"><div class="t">${esc(x.t)}</div></div>
-      <button class="x" data-a="dellist" data-k="${k}" data-id="${x.id}" aria-label="Xóa">✕</button></div>`).join("") : `<div class="empty">Chưa có mục nào.</div>`;
-  return `<h2>${title}</h2>
-    <form data-f="list" data-l="${k}" class="fr"><input name="t" placeholder="${ph}" required><button class="add">Thêm</button></form>
-    <div class="card">${rows}</div>`;
-}
-
+/* ---------- Vẽ lại toàn bộ ---------- */
 function render(){
-  const now = new Date(), h = now.getHours(), open = openTasks();
-  document.getElementById("hi").textContent = `${h < 12 ? "Chào buổi sáng" : h < 18 ? "Chào buổi chiều" : "Chào buổi tối"}, ${USER}.`;
-  document.getElementById("day").textContent = now.toLocaleDateString("vi-VN", {weekday:"long", day:"numeric", month:"numeric", year:"numeric"});
-  document.getElementById("wk").textContent = "Tuần " + isoWeek(now);
-  document.getElementById("urg").textContent = open.filter(urgent).length + " việc làm gấp";
+  checkWeek();
+  recalcStats();                                   // tự tính lại mọi thống kê và KPI
+  const now = new Date(), h = now.getHours(), open = ST.open;
+  document.getElementById("hi").textContent = (h < 12 ? "Chào buổi sáng" : h < 18 ? "Chào buổi chiều" : "Chào buổi tối") + ", " + USER + ".";
+  document.getElementById("day").textContent = now.toLocaleDateString("vi-VN", {weekday: "long", day: "numeric", month: "numeric", year: "numeric"});
+  document.getElementById("wk").textContent = "Tuần " + wkKey(now).slice(-2);
+  document.getElementById("urg").textContent = ST.urgentN + " việc làm gấp";
   document.getElementById("tabs").innerHTML = Object.keys(SEC).map(k =>
     `<button class="tab${S.tab === k ? " on" : ""}" data-tab="${k}">${SEC[k]}${k === "taptrung" ? `<span class="cnt">${open.length}</span>` : ""}</button>`).join("");
-  const body = S.tab === "tongquan" ? viewTong() : S.tab === "taptrung" ? viewTap() : viewList(S.tab);
+  const V = {tongquan: viewTong, taichinh: viewFin, content: viewContent, suckhoe: viewHealth, tailieu: viewDocs, taptrung: viewTap, thanhqua: () => viewList("thanhqua")};
   const rk = S.tab === "tongquan" ? "lich" : S.tab;
-  document.getElementById("main").innerHTML = body + resetBtn(rk)
+  document.getElementById("main").innerHTML = (V[S.tab] || viewTong)() + resetBtn(rk)
     + histBox(S.tab, S.tab, "Lịch sử mục này") + histBox("all", ui.hf, "Lịch sử toàn bộ");
 }
 
@@ -249,63 +432,126 @@ document.addEventListener("click", e => {
   if (a === "ht") { ui.hopen[k] = !ui.hopen[k]; return render(); }
   if (a === "rst") {
     clearTimeout(ui.timer);
-    if (ui.armed !== k) {                       // lần 1: chờ xác nhận, tự hủy sau 3 giây
-      ui.armed = k;
-      el.outerHTML = resetBtn(k);
-      ui.timer = setTimeout(() => {
-        ui.armed = null;
-        const b = document.querySelector(".btn.armed");
-        if (b) b.outerHTML = resetBtn(k);
-      }, 3000);
+    if (ui.armed !== k) {                          // lần 1: chờ xác nhận, tự hủy sau 3 giây
+      ui.armed = k; el.outerHTML = resetBtn(k);
+      ui.timer = setTimeout(() => { ui.armed = null; const b = document.querySelector(".btn.armed"); if (b) b.outerHTML = resetBtn(k); }, 3000);
       return;
     }
-    ui.armed = null;                            // lần 2: thực hiện reset
-    doReset(k); save(); return render();
+    ui.armed = null; doReset(k); save(); return render();   // lần 2: thực hiện reset
   }
-
-  if (a === "done") {
+  if (a === "jexp") { ui.json = JSON.stringify(S); ui.msg = "Đã xuất. Copy nội dung ô bên dưới để lưu."; return render(); }
+  if (a === "jimp") {
+    let o = null;
+    try { o = JSON.parse(ui.json); } catch (err) {}
+    if (!o || !Array.isArray(o.fin) || !Array.isArray(o.workouts) || !Array.isArray(o.tasks)) { ui.msg = "JSON không hợp lệ, chưa nhập."; return render(); }
+    S = Object.assign(seed(), o); S.tab = "tongquan"; fix();
+    addLog("tongquan", "Nhập JSON", "Toàn bộ dữ liệu", "", "dữ liệu mới");
+    ui.msg = "Đã nhập dữ liệu."; save(); return render();
+  }
+  if (a === "hours") {
+    const v = prompt("Thời gian tiết kiệm tuần này (giờ):", dec(S.hours)); if (v === null) return;
+    addLog("tongquan", "Sửa số liệu", "Thời gian tiết kiệm", dec(S.hours) + " giờ", dec(toNum(v)) + " giờ");
+    S.hours = toNum(v);
+  }
+  else if (a === "goal") {
+    const v = prompt("Mục tiêu tiết kiệm mỗi tháng (₫):", S.goal); if (v === null) return;
+    addLog("taichinh", "Sửa mục tiêu", "Tiết kiệm tháng", fmt(S.goal) + " ₫", fmt(toInt(v)) + " ₫");
+    S.goal = toInt(v);
+  }
+  else if (a === "prev") {
+    const v1 = prompt("Lượt xem tuần trước (4 kênh):", S.prev.views); if (v1 === null) return;
+    const v2 = prompt("Giờ tiết kiệm tuần trước:", dec(S.prev.hours)); if (v2 === null) return;
+    addLog("tongquan", "Sửa tuần trước", "Lượt xem · giờ", fmt(S.prev.views) + " · " + dec(S.prev.hours) + " giờ", fmt(toInt(v1)) + " · " + dec(toNum(v2)) + " giờ");
+    S.prev = {views: toInt(v1), hours: toNum(v2)};
+  }
+  else if (a === "done") {
     const t = S.tasks.find(x => x.id === id); if (!t) return;
     addLog("taptrung", "Trạng thái", t.t, t.done ? "xong" : "chưa xong", t.done ? "chưa xong" : "xong");
     t.done = !t.done;
-  } else if (a === "deltask") {
+  }
+  else if (a === "deltask") {
     const t = S.tasks.find(x => x.id === id); if (!t) return;
     S.tasks = S.tasks.filter(x => x.id !== id);
-    addLog("taptrung", "Xóa", "", t.t, "(đã xóa)");
-  } else if (a === "delsched") {
+    addLog("taptrung", "Xóa", t.t, "", "(đã xóa)");
+  }
+  else if (a === "delsched") {
     const s = S.sched.find(x => x.id === id); if (!s) return;
     S.sched = S.sched.filter(x => x.id !== id);
-    addLog("tongquan", "Xóa", "Lịch hôm nay", `${s.h} ${s.t}`, "(đã xóa)");
-  } else if (a === "dellist") {
+    addLog("tongquan", "Xóa", "Lịch hôm nay", s.h + " " + s.t, "(đã xóa)");
+  }
+  else if (a === "dellist") {
     const x = S.lists[k].find(y => y.id === id); if (!x) return;
     S.lists[k] = S.lists[k].filter(y => y.id !== id);
-    addLog(k, "Xóa", "", x.t, "(đã xóa)");
-  } else if (a === "kpi") {
-    const v = (prompt(`${KPI_LB[k]} — nhập giá trị mới:`, S.kpi[k]) || "").trim();
-    if (!v || v === S.kpi[k]) return;
-    addLog("tongquan", "Sửa số liệu", KPI_LB[k], S.kpi[k], v);
-    S.kpi[k] = v;
-  } else return;
+    addLog(k, "Xóa", x.t, "", "(đã xóa)");
+  }
+  else if (a === "delfin") {
+    const f = S.fin.find(x => x.id === id); if (!f) return;
+    S.fin = S.fin.filter(x => x.id !== id);
+    addLog("taichinh", "Xóa", f.t, (f.type === "thu" ? "+" : "−") + fmt(f.amt) + " ₫", "(đã xóa)");
+  }
+  else if (a === "delw") {
+    const w = S.workouts.find(x => x.id === id); if (!w) return;
+    S.workouts = S.workouts.filter(x => x.id !== id);
+    addLog("suckhoe", "Xóa buổi tập", w.n || "Buổi tập", dec(w.km) + " km", "(đã xóa)");
+  }
+  else if (a === "deldoc") {
+    const x = S.docs.find(y => y.id === id); if (!x) return;
+    S.docs = S.docs.filter(y => y.id !== id);
+    addLog("tailieu", "Xóa", x.t, "hết hạn " + x.exp, "(đã xóa)");
+  }
+  else return;
   save(); render();
 });
 
 document.addEventListener("submit", e => {
   e.preventDefault();
-  const f = e.target, fd = new FormData(f), t = String(fd.get("t") || "").trim(), d = f.dataset.f;
-  if (!t) return;
-  if (d === "task") {
+  const f = e.target, d = f.dataset.f, fd = new FormData(f), t = String(fd.get("t") || "").trim();
+  if (d === "views") {
+    const old = sumViews();
+    CH.forEach(c => { S.views[c[0]] = toInt(fd.get(c[0])); });
+    addLog("content", "Cập nhật lượt xem", "4 kênh tuần này", fmt(old), fmt(sumViews()));
+  }
+  else if (d === "fin") {
+    const amt = toInt(fd.get("amt")), type = fd.get("type") === "thu" ? "thu" : "chi";
+    if (!t || !amt) return;
+    S.fin.push({id: Date.now(), t, type, amt, d: ymd(new Date())});
+    addLog("taichinh", "Thêm", t, "", (type === "thu" ? "+" : "−") + fmt(amt) + " ₫");
+  }
+  else if (d === "work") {
+    const km = toNum(fd.get("km")), dt = String(fd.get("dt") || ymd(new Date())), n = String(fd.get("n") || "").trim() || "Buổi tập";
+    if (!km) return;
+    S.workouts.push({id: Date.now(), d: dt, km, n});
+    addLog("suckhoe", "Thêm buổi tập", n, "", dec(km) + " km");
+  }
+  else if (d === "doc") {
+    const exp = String(fd.get("exp") || "");
+    if (!t || !exp) return;
+    S.docs.push({id: Date.now(), t, exp});
+    addLog("tailieu", "Thêm", t, "", "hết hạn " + exp);
+  }
+  else if (d === "task") {
+    if (!t) return;
     S.tasks.push({id: Date.now(), t, a: +fd.get("a"), k: +fd.get("k"), p: +fd.get("p"), c: +fd.get("c"), done: false});
-    addLog("taptrung", "Thêm", "", "", t);
-  } else if (d === "sched") {
-    const h = fd.get("h"); if (!h) return;
+    addLog("taptrung", "Thêm", t, "", "");
+  }
+  else if (d === "sched") {
+    const h = String(fd.get("h") || "");
+    if (!h || !t) return;
     S.sched.push({id: Date.now(), h, t});
-    addLog("tongquan", "Thêm", "Lịch hôm nay", "", `${h} ${t}`);
-  } else if (d === "list") {
+    addLog("tongquan", "Thêm", "Lịch hôm nay", "", h + " " + t);
+  }
+  else if (d === "list") {
+    if (!t) return;
     S.lists[f.dataset.l].push({id: Date.now(), t});
-    addLog(f.dataset.l, "Thêm", "", "", t);
-  } else return;
+    addLog(f.dataset.l, "Thêm", t, "", "");
+  }
+  else return;
   save(); render();
 });
 
+document.addEventListener("input", e => {
+  if (e.target.dataset.a === "json") ui.json = e.target.value;
+});
 document.addEventListener("change", e => {
   if (e.target.dataset.a === "hf") { ui.hf = e.target.value; render(); }
 });
